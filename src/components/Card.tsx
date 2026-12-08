@@ -16,9 +16,10 @@ type CardProps = {
 /** Keeps the card and its shadow clear of the screen until it starts moving. */
 const OFFSCREEN_MARGIN = 80;
 
-// Only a black shadow: anything lighter would brighten the black table as cards pile up.
+// Sizes scale with --card-w, the card's width. Only a black shadow: anything lighter would brighten
+// the black table as cards pile up.
 const FACE =
-  "absolute inset-0 overflow-hidden rounded-[22px] border border-[#dab98b]/65 bg-white shadow-[0_10px_30px_rgb(0_0_0_/_75%)] [backface-visibility:hidden]";
+  "absolute inset-0 overflow-hidden rounded-[calc(var(--card-w)*0.06)] border border-[#dab98b]/65 bg-white shadow-[0_10px_30px_rgb(0_0_0_/_75%)] [backface-visibility:hidden]";
 
 function Card({ card, progress, flip, resting }: CardProps) {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -46,15 +47,15 @@ function Card({ card, progress, flip, resting }: CardProps) {
       ref={stageRef}
       role="img"
       aria-label={label}
-      className="relative aspect-[3/5] w-[min(66vw,370px)] [perspective:calc(min(66vw,370px)*6)]"
+      className="relative aspect-[3/5] w-(--card-w) [--card-w:min(60vw,42vh)] [perspective:calc(var(--card-w)*6)]"
     >
       <div ref={cardRef} className="absolute inset-0 origin-bottom-right [transform-style:preserve-3d]">
         <span className={`${FACE} [transform:rotateY(180deg)]`}>
-          <img className="absolute [inset:20px_12px] h-[calc(100%-40px)] w-[calc(100%-24px)] select-none rounded-xl bg-white object-cover" src="/cards/back.jpg" alt="" draggable="false" />
+          <img className="absolute [inset:3.25%] h-[93.5%] w-[93.5%] select-none rounded-[calc(var(--card-w)*0.032)] bg-white object-cover" src="/cards/back.jpg" alt="" draggable="false" />
           <span className="absolute inset-0 bg-(--back-shade)" />
         </span>
         <span className={FACE}>
-          <img className="absolute [inset:20px_12px] h-[calc(100%-40px)] w-[calc(100%-24px)] select-none rounded-xl bg-white object-contain" src={image} alt="" draggable="false" />
+          <img className="absolute [inset:3.25%] h-[93.5%] w-[93.5%] select-none rounded-[calc(var(--card-w)*0.032)] bg-white object-contain" src={image} alt="" draggable="false" />
           <span className="absolute inset-0 bg-(--front-shade)" />
         </span>
       </div>

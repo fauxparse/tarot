@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 type Run = { frame: number; settle: (completed: boolean) => void };
 
-/** A 0–1 playhead that can be scrubbed, or played towards a target at a steady speed. */
+/** A 0–1 playhead that can be set directly, or played towards a target at a steady speed. */
 export function useTimeline() {
   const [progress, setProgress] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -61,5 +61,5 @@ export function useTimeline() {
 
   useEffect(() => stop, [stop]);
 
-  return { progress, playing, seek, play, stop };
+  return { progress, playing, seek, play };
 }
