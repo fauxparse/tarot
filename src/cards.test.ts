@@ -9,7 +9,7 @@ describe("getCardFilename", () => {
     { rank: "queen", number: 13 },
     { rank: "king", number: 14 },
   ])("uses artwork $number for rank $rank", ({ rank, number }) => {
-    expect(getCardFilename({ rank, suit: "pentacles" })).toBe(`/cards/pentacles_${number}.jpg`);
+    expect(getCardFilename({ rank, suit: "pentacles" })).toBe(`${import.meta.env.BASE_URL}cards/pentacles_${number}.jpg`);
   });
 });
 

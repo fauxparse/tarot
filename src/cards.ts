@@ -118,12 +118,15 @@ export const isMinor = (card: Card): card is MinorArcana => "rank" in card;
 
 const pad = (number: number) => `${number < 10 ? "0" : ""}${number}`;
 
+const cardImageBase = `${import.meta.env.BASE_URL}cards/`;
+export const cardBackImage = `${cardImageBase}back.jpg`;
+
 export const getCardFilename = (card: Card) => {
   if (isMajor(card)) {
-    return `/cards/${pad(card.number)}_${snakeCase(card.name)}.jpg`;
+    return `${cardImageBase}${pad(card.number)}_${snakeCase(card.name)}.jpg`;
   } else {
     const rank = typeof card.rank === "number" ? card.rank : RANKS.indexOf(card.rank) + 1;
-    return `/cards/${snakeCase(card.suit)}_${pad(rank)}.jpg`;
+    return `${cardImageBase}${snakeCase(card.suit)}_${pad(rank)}.jpg`;
   }
 };
 

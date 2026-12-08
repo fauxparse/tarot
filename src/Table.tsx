@@ -2,12 +2,12 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import CardView from "./components/Card";
 import { randomResting } from "./cardMotion";
 import type { Resting } from "./cardMotion";
-import { deck, getCardFilename } from "./cards";
+import { cardBackImage, deck, getCardFilename } from "./cards";
 import { listen, send } from "./tableChannel";
 import type { TableMessage } from "./tableChannel";
 import { useTimeline } from "./useTimeline";
 
-const cardImages = [...deck.map(getCardFilename), "/cards/back.jpg"];
+const cardImages = [...deck.map(getCardFilename), cardBackImage];
 
 /** Time for a whole deal, and for sweeping one card back off the table. */
 const DEAL_MS = 1600;

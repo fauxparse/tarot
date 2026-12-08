@@ -30,3 +30,8 @@ If you are developing a production application, we recommend enabling type-aware
 ```
 
 See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+
+## GitHub Pages
+
+In the GitHub repository, set **Settings → Pages → Source** to **GitHub Actions**.
+Every push to `main` builds and deploys the site. The latest Pages workflow run shows the published URL.

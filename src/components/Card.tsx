@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import type { Card as TarotCard } from "../cards";
-import { getCardFilename } from "../cards";
+import { cardBackImage, getCardFilename } from "../cards";
 import { dealPose, faceShades, poseTransform, restingTransform } from "../cardMotion";
 import type { Resting } from "../cardMotion";
 
@@ -51,7 +51,7 @@ function Card({ card, progress, flip, resting }: CardProps) {
     >
       <div ref={cardRef} className="absolute inset-0 origin-bottom-right [transform-style:preserve-3d]">
         <span className={`${FACE} [transform:rotateY(180deg)]`}>
-          <img className="absolute [inset:3.25%] h-[93.5%] w-[93.5%] select-none rounded-[calc(var(--card-w)*0.032)] bg-white object-cover" src="/cards/back.jpg" alt="" draggable="false" />
+          <img className="absolute [inset:3.25%] h-[93.5%] w-[93.5%] select-none rounded-[calc(var(--card-w)*0.032)] bg-white object-cover" src={cardBackImage} alt="" draggable="false" />
           <span className="absolute inset-0 bg-(--back-shade)" />
         </span>
         <span className={FACE}>
