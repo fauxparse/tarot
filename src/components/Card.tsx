@@ -47,7 +47,7 @@ function Card({ card, progress, flip, resting }: CardProps) {
       ref={stageRef}
       role="img"
       aria-label={label}
-      className="relative aspect-[3/5] w-(--card-w) [--card-w:min(60vw,42vh)] [perspective:calc(var(--card-w)*6)]"
+      className="relative aspect-[3/5] w-(--card-w) [perspective:calc(var(--card-w)*6)]"
     >
       <div ref={cardRef} className="absolute inset-0 origin-bottom-right [transform-style:preserve-3d]">
         <span className={`${FACE} [transform:rotateY(180deg)]`}>

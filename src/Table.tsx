@@ -1,4 +1,5 @@
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
+import type { CSSProperties } from "react";
 import CardView from "./components/Card";
 import { randomResting } from "./cardMotion";
 import type { Resting } from "./cardMotion";
@@ -14,21 +15,25 @@ const DEAL_MS = 1600;
 const RETURN_MS = 1100;
 /** Delay before the next card down starts going back when clearing. */
 const CLEAR_STAGGER_MS = 120;
+const PILE_PITCH = 1.14;
+const PILE_STAGGER_MS = 70;
+const MAX_PILE_STAGGER_MS = 300;
 
-type Dealt = { id: number; index: number; resting: Resting };
+type Dealt = { id: number; index: number; resting: Resting; joggle?: Resting };
+type Pile = { id: number; cards: Dealt[] };
 
 /** The card table, for the projector: deals and clears whatever the controls window asks for. */
 function Table() {
   const [loadedCount, setLoadedCount] = useState(0);
   const [isReady, setIsReady] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
-  const [pile, setPile] = useState<Dealt[]>([]);
-  const nextId = useRef(0);
+  const [piles, setPiles] = useState<Pile[]>([]);
   const dealing = useTimeline();
   const clearing = useTimeline();
   const busy = dealing.playing || clearing.playing;
-  // Clearing returns the top card first; each one under it starts a stagger later.
-  const clearMs = RETURN_MS + (pile.length - 1) * CLEAR_STAGGER_MS;
+  const cardCount = piles.reduce((count, pile) => count + pile.cards.length, 0);
+  // Sweep in reverse deal order, across all piles.
+  const clearMs = RETURN_MS + Math.max(0, cardCount - 1) * CLEAR_STAGGER_MS;
 
   useEffect(() => {
     document.title = "Card table";
@@ -76,12 +81,12 @@ function Table() {
   }, []);
 
   const announce = useEffectEvent(() => {
-    send({ kind: "status", cards: pile.map((card) => card.index), busy });
+    send({ kind: "status", cards: piles.flatMap((pile) => pile.cards.map((card) => card.index)), busy });
   });
 
   useEffect(() => {
     if (isReady) announce();
-  }, [isReady, pile, busy]);
+  }, [isReady, piles, busy]);
 
   const onMessage = useEffectEvent((message: TableMessage) => {
     switch (message.kind) {
@@ -90,21 +95,30 @@ function Table() {
         break;
       case "deal": {
         if (busy) break;
-        const card = { id: nextId.current++, index: message.card, resting: randomResting() };
-        setPile((cards) => [...cards, card]);
+        const card = { id: cardCount, index: message.card, resting: randomResting() };
+        const last = piles.at(-1);
+        if (!last || message.newPile) {
+          const shifted = piles.map((pile) => ({
+            ...pile,
+            cards: pile.cards.map((entry) => ({ ...entry, joggle: randomResting() })),
+          }));
+          setPiles([...shifted, { id: card.id, cards: [card] }]);
+        } else {
+          setPiles([...piles.slice(0, -1), { ...last, cards: [...last.cards, card] }]);
+        }
         dealing.seek(0);
         void dealing.play(1, DEAL_MS);
         break;
       }
       case "clear":
-        if (!busy && pile.length > 0) void clearTable();
+        if (!busy && cardCount > 0) void clearTable();
         break;
     }
   });
 
   async function clearTable() {
     if (!(await clearing.play(1, clearMs))) return;
-    setPile([]);
+    setPiles([]);
     clearing.seek(0);
   }
 
@@ -147,6 +161,13 @@ function Table() {
     );
   }
 
+  const rowWidthInCards = 1 + Math.max(0, piles.length - 1) * PILE_PITCH;
+  const tableStyle: CSSProperties & { "--card-w": string } = {
+    "--card-w": `min(60vw, 42vh, ${88 / rowWidthInCards}vw)`,
+  };
+  const staggerMs = Math.min(PILE_STAGGER_MS, MAX_PILE_STAGGER_MS / Math.max(1, piles.length - 1));
+  const sweeping = clearing.progress > 0;
+
   return (
     <main
       className={`relative flex h-screen items-center justify-center overflow-hidden bg-black text-white ${fullscreen ? "cursor-none" : ""}`}
@@ -157,21 +178,43 @@ function Table() {
           Double-click or press F for full screen
         </p>
       )}
-      <div className="grid" aria-live="polite">
-        {pile.map((entry, position) => {
-          const depth = pile.length - 1 - position;
-          const returned = (clearing.progress * clearMs - depth * CLEAR_STAGGER_MS) / RETURN_MS;
-          const sweeping = clearing.progress > 0;
-          let progress = depth === 0 ? dealing.progress : 1;
-          if (sweeping) progress = 1 - Math.min(1, Math.max(0, returned));
+      <div className="absolute inset-0" style={tableStyle} aria-live="polite">
+        {piles.map((pile, index) => {
+          const offset = (index - (piles.length - 1) / 2) * PILE_PITCH;
+          const transitionDelay = `${index * staggerMs}ms`;
           return (
-            <div key={entry.id} className="[grid-area:1/1]">
-              <CardView
-                card={deck[entry.index]}
-                progress={progress}
-                flip={!sweeping}
-                resting={entry.resting}
-              />
+            <div
+              key={pile.id}
+              className="absolute top-1/2 grid -translate-x-1/2 -translate-y-1/2 transition-[left] duration-500 ease-in-out motion-reduce:transition-none"
+              style={{ left: `calc(50% + var(--card-w) * ${offset})`, transitionDelay }}
+            >
+              {pile.cards.map((entry) => {
+                const depth = cardCount - 1 - entry.id;
+                const returned = (clearing.progress * clearMs - depth * CLEAR_STAGGER_MS) / RETURN_MS;
+                const progress = sweeping
+                  ? 1 - Math.min(1, Math.max(0, returned))
+                  : depth === 0 ? dealing.progress : 1;
+                const joggle = entry.joggle;
+                return (
+                  <div
+                    key={entry.id}
+                    className="[grid-area:1/1] transition-transform duration-500 ease-in-out motion-reduce:transition-none"
+                    style={{
+                      transform: joggle
+                        ? `translate(${joggle.x * 50}%, ${joggle.y * 50}%) rotate(${joggle.angle * 0.5}deg)`
+                        : undefined,
+                      transitionDelay,
+                    }}
+                  >
+                    <CardView
+                      card={deck[entry.index]}
+                      progress={progress}
+                      flip={!sweeping}
+                      resting={entry.resting}
+                    />
+                  </div>
+                );
+              })}
             </div>
           );
         })}

@@ -7,11 +7,11 @@ import { deck } from "./cards";
 export type TableMessage =
   /** Controls → table: report your status. */
   | { kind: "hello" }
-  /** Controls → table: deal the card at this index in the deck. */
-  | { kind: "deal"; card: number }
+  /** Controls → table: deal a card onto the current pile or start a new one. */
+  | { kind: "deal"; card: number; newPile: boolean }
   /** Controls → table: sweep every card back off the table. */
   | { kind: "clear" }
-  /** Table → controls: deck indices of the cards on the table, bottom first, and whether one is moving. */
+  /** Table → controls: deck indices in deal order, and whether a card is moving. */
   | { kind: "status"; cards: number[]; busy: boolean }
   /** Table → controls: the table window is going away. */
   | { kind: "closed" };
@@ -43,7 +43,10 @@ function isTableMessage(data: unknown): data is TableMessage {
     case "closed":
       return true;
     case "deal":
-      return "card" in data && isCard(data.card);
+      return (
+        "card" in data && isCard(data.card) &&
+        "newPile" in data && typeof data.newPile === "boolean"
+      );
     case "status":
       return (
         "cards" in data &&

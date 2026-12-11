@@ -4,7 +4,7 @@ import { upperFirst } from "es-toolkit";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 type KeyboardProps = {
-  onChooseCard: (card: Card) => void;
+  onChooseCard: (card: Card, newPile: boolean) => void;
   onClearTable: () => void;
 };
 
@@ -36,7 +36,7 @@ export const Keyboard = ({ onChooseCard, onClearTable }: KeyboardProps) => {
     if (!query) return;
     event.preventDefault();
     const selected = matches[selectedIndex];
-    if (selected && !("incompleteRank" in selected)) onChooseCard(selected);
+    if (selected && !("incompleteRank" in selected)) onChooseCard(selected, event.shiftKey);
     setQuery("");
     setSelectedIndex(0);
   });
@@ -126,10 +126,13 @@ export const Keyboard = ({ onChooseCard, onClearTable }: KeyboardProps) => {
           <p className="text-lg">Type all or part of the card name</p>
         </div>
         <div className="flex flex-col items-end w-full gap-2">
-          <p>
-            Press <em>enter</em> to draw the selected card
+          <p className="text-pretty">
+            Press <em>enter</em> to draw onto the current pile
           </p>
-          <p>
+          <p className="text-pretty">
+            Press <em>shift + enter</em> to start a new pile
+          </p>
+          <p className="text-pretty">
             Press <em>!</em> to clear the table
           </p>
         </div>

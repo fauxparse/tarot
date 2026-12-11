@@ -20,9 +20,9 @@ function App() {
   }, []);
 
   const drawCard = useCallback(
-    (card: Card) => {
+    (card: Card, newPile: boolean) => {
       if (!table || table.busy) return;
-      send({ kind: "deal", card: deck.indexOf(card) });
+      send({ kind: "deal", card: deck.indexOf(card), newPile });
     },
     [table],
   );
